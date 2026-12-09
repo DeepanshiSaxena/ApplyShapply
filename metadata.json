@@ -1,0 +1,6 @@
+{
+  "name": "ApplyShapply",
+  "description": "Dhundho. Apply karo. Aage badho. A student-friendly internship finder to discover beginner-relevant roles, save favourites, and track applications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

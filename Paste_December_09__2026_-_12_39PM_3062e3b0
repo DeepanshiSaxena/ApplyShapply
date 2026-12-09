@@ -1,0 +1,526 @@
+STUDENT INTERNSHIP FINDER — PRODUCT REQUIREMENTS DOCUMENT
+Version 1.0 | 12 pages | Prepared from the corrected PRD PDF
+
+
+========================================================================
+PAGE 1
+========================================================================
+
+PRODUCT REQUIREMENTS
+DOCUMENT
+STUDENT INTERNSHIP FINDER
+A beginner-friendly platform to discover, evaluate and track internship opportunities
+PROJECT
+Student Internship Finder
+EVENT / COURSE
+SUPER 300 – PROMPTATHON
+INSTITUTION
+Department of Computer Engineering and Applications
+GLA University
+DOCUMENT
+Product Requirements Document
+Version 1.0 · 09 December 2026
+Core product promise
+Help students identify internships that match their current academic year and skills, understand each opportunity before
+applying, save roles of interest, and maintain a clear record of application progress. The platform supports discovery and
+organisation; it does not promise or guarantee selection.
+Prepared from the one-page project brief supplied for the promptathon. Product details added to make the brief actionable are labelled as
+recommendations or assumptions where appropriate.
+Core product promise
+Help students identify internships that match their current academic year and skills, understand each opportunity before
+applying, save roles of interest, and maintain a clear record of application progress. The platform supports discovery and
+organisation; it does not promise or guarantee selection.
+
+
+========================================================================
+PAGE 2
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 2
+1. Executive Summary
+Student Internship Finder is a focused web application for students beginning their internship search, particularly first-year
+students who may struggle to identify opportunities that accept beginners. It presents a curated internship board with practical
+filters, readable opportunity details, saved roles and an application tracker.
+The supplied brief identifies two primary user groups: first-year internship seekers and campus placement volunteers. It
+specifies four product pages: Find Internships, Internship Details, Saved Roles and Application Tracker. It also defines four
+core data records: internships, profiles, saved_roles and applications.
+The product should favour clarity and trust over volume. A listing should expose eligibility, required skills, location/remote
+status, deadline and source URL. A student should be able to tell why a role appears in their results and should be able to track
+their own application status without the platform implying that an application has been submitted unless the user records that
+action.
+Make early-career internship discovery less confusing by bringing beginner-relevant opportunities and personal
+application organisation into one simple interface.
+•  A deployed website with the four required pages and working navigation.
+•  A curated set of internship records with reliable source URLs and eligibility fields.
+•  Filters that can isolate remote roles and roles accepting first-year applicants.
+•  A student profile, saved-role capability and application tracker.
+•  An AI-assisted element whose implementation is transparently identified as a real API integration or a labelled mock.
+•  Setup and seed instructions, README, screenshots and six completed test results.
+Success is measured by whether users can find suitable roles and maintain an accurate application record—not by internship
+offers or selection outcomes.
+Product vision
+Release definition
+
+
+========================================================================
+PAGE 3
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 3
+2. Problem, Goals and Scope
+Problem statement
+Students—especially those in their first year—often face uncertainty about which internships accept beginners, what skills are
+expected, where the role is based, and when applications close. Opportunities may be spread across different sources, making
+it difficult to compare roles or remember where an application stands. The project brief responds with a curated board and an
+application-tracking workflow.
+Goals
+•  Enable students to filter a curated internship board using beginner-relevant criteria.
+•  Make first-year eligibility visible and filterable rather than buried in descriptions.
+•  Make remote/on-site or location information easy to understand.
+•  Provide a consistent detail page with skills, deadline and original source link.
+•  Let users save roles and track application status.
+•  Provide an assistive feature without overstating AI capability or selection likelihood.
+Non-goals for the promptathon MVP
+•  Guaranteeing internships, interviews, shortlisting or selection.
+•  Automatically applying to companies on behalf of students.
+•  Claiming that a listing is verified unless a verification process exists.
+•  Building a full employer recruitment portal or applicant screening system.
+•  Scraping websites in ways that violate their terms or bypass access controls.
+MVP boundaries
+In scope
+Out of scope / later phase
+Student-facing discovery, details, saved roles and tracker
+Employer dashboards and recruiter-side applicant management
+Curated seed listings and source links
+Large-scale automated job aggregation
+Profile year and skills
+Complex resume parsing and ranking
+Basic assistive matching/explanation
+Predictive selection probability or hiring guarantees
+Responsive web experience
+Native mobile applications
+Assumption: the first release is a student-facing web app with a small curated dataset suitable for a live demonstration. Authentication method
+and hosting provider are implementation choices unless the course brief specifies otherwise.
+
+
+========================================================================
+PAGE 4
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 4
+3. Users and Core Journeys
+Primary persona: First-year internship seeker
+Needs a simple way to discover beginner-friendly roles, understand skill expectations, distinguish remote opportunities, and
+keep track of applications. May have limited experience and may not know industry terminology.
+Key needs
+•  A clear first-year eligibility filter and readable eligibility labels.
+•  Beginner-friendly descriptions of required skills and role expectations.
+•  A way to save interesting roles before deciding to apply.
+•  A personal tracker showing what has been applied to and what needs follow-up.
+Secondary persona: Campus placement volunteer
+Needs to help students navigate opportunities and explain the platform workflow. This persona may guide students or maintain
+curated records if an authorised admin workflow is added. The supplied brief names this user group but does not specify admin
+permissions; therefore listing-management access is a recommendation, not a confirmed requirement.
+Core student journey
+Step
+User action
+System response
+1. Set up
+Enter academic year and skills
+Save profile and validate required fields
+2. Discover
+Open Find Internships
+Show curated roles and filter controls
+3. Refine
+Select first-year eligible and remote filters
+Display matching roles and active filters
+4. Evaluate
+Open an internship card
+Show details, deadline, skills and source URL
+5. Save
+Save a role for later
+Add role to Saved Roles and reflect saved state
+6. Track
+Record an application and update status
+Show application in Application Tracker
+Journey principle: keep the next action obvious. A role can be viewed, saved or marked as applied; these are distinct
+actions and must not be conflated.
+
+
+========================================================================
+PAGE 5
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 5
+4. Functional Requirements – Discovery
+FR-01: Find Internships page
+•  Display internship cards from the curated internships dataset.
+•  Each card should show title, company, location, remote status, eligibility summary, deadline and a route to the detail page.
+•  Provide keyword search across title, company and skills where feasible.
+•  Provide filters for academic-year eligibility, remote status, location and required skills.
+•  Show a useful empty state when no roles match; allow users to clear filters.
+•  Do not label a role as first-year eligible unless its eligible_years data includes the first-year value.
+FR-02: Internship Details page
+•  Show full title, company, location, remote status, eligible years, required skills and deadline.
+•  Provide a clearly labelled original source link using source_url.
+•  Provide Save/Unsave action and a Track Application action or equivalent workflow.
+•  Show missing or unknown information as 'Not specified' rather than inventing details.
+FR-03: Saved Roles page
+•  List roles saved by the current user, with key summary information.
+•  Allow a user to remove a saved role.
+•  Allow navigation from a saved role to its details.
+•  Show an empty state with a route back to Find Internships.
+FR-04: Application Tracker page
+•  List applications recorded by the current user.
+•  Show internship title/company, applied date and current status.
+•  Allow status updates using a controlled set of values.
+•  Recommended status values: Planned, Applied, Assessment, Interview, Offer, Rejected, Withdrawn. These are proposed
+values; the brief only specifies a status field.
+•  Do not automatically change status based on assumptions or imply that the platform has contacted an employer.
+FR-05: Profile
+Store the user's academic year and skills as specified in the brief. The profile should be editable. Validate academic year
+against the years supported by the application and normalise skills to avoid duplicate spellings where practical.
+
+
+========================================================================
+PAGE 6
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 6
+5. AI-Assisted Feature and Product Behaviour
+Purpose
+The assistive feature should help a student interpret a role against their current year and listed skills. It can explain why a role
+appears relevant, identify a skill gap, or suggest search terms to explore. It must not present an eligibility guess as confirmed
+fact or predict the probability of selection.
+For a promptathon build without supplied API credentials, implement a deterministic, clearly labelled mock assistant.
+Example label: 'Demo assistant — sample guidance, not an external AI service.' The interface and README must state
+that the feature is a mock and does not call an AI API. If a real API is later integrated, disclose the provider and what data
+is sent.
+Example input and output
+Input
+Expected assistive response
+Student profile: Year 1; skills: HTML, communication
+Explain that the profile includes these skills and the student is seeking beginner
+roles.
+Role: Junior Web Intern; eligible years: 1, 2; skills: HTML,
+CSS
+Explain that Year 1 is included in the listing's eligibility data and HTML is a listed
+skill match; CSS may be a skill to develop.
+Role has no eligible_years value
+Say eligibility is not specified and advise checking the original source. Do not
+infer first-year acceptance.
+AI feature requirements
+•  Show the basis for each suggestion: profile year, profile skills and internship fields.
+•  Separate facts from suggestions. Facts must come from stored listing data.
+•  Never claim that a student is guaranteed to be selected or even guaranteed to receive a response.
+•  Do not generate fake companies, deadlines, eligibility conditions or application links.
+•  If API-based, handle unavailable service, rate limits and errors with a safe fallback.
+Future API option (not required for MVP)
+A future implementation may send a minimal role summary and user-provided skills to an approved language-model API. Avoid
+sending unnecessary personal information. Document the provider, data handling, cost assumptions and fallback behaviour
+before enabling it.
+Recommended MVP approach: labelled mock
+
+
+========================================================================
+PAGE 7
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 7
+6. Data Model and Backend Requirements
+The supplied brief specifies these four records and fields. The implementation may add technical fields such as created_at or
+primary keys, but should preserve the core schema.
+Record
+Specified fields
+Purpose
+internships
+id, title, company, location, remote, eligible_years,
+required_skills, deadline, source_url
+Stores curated opportunities and the data used
+for discovery filters.
+profiles
+user_id, year, skills
+Stores the student's academic year and skills.
+saved_roles
+user_id, internship_id
+Connects a student to roles they have saved.
+applications
+user_id, internship_id, status, applied_on
+Stores the student's application record and
+progress.
+Relationships
+•  One profile belongs to one user (user_id identifies the owner).
+•  A user can save many internships; each saved_roles row links one user and one internship.
+•  A user can record applications for multiple internships; each application links one user and one internship.
+•  An internship can be saved or tracked by multiple users.
+Recommended constraints and validation
+•  Use a unique internship id and valid foreign keys for internship references.
+•  Prevent duplicate saved_roles rows for the same user_id and internship_id.
+•  Prevent duplicate active application records for the same user and internship unless the product explicitly supports multiple
+attempts.
+•  Validate source_url as a valid HTTP/HTTPS URL; validate deadline and applied_on as dates.
+•  Store remote as a boolean or a clearly defined enum; keep its meaning consistent.
+•  Store eligible_years and required_skills in a structured array/related table or a consistently serialised format.
+A signed-in student may read and update only their own profile, saved roles and applications. Internship records are
+readable by users; only an authorised maintainer/admin should be able to create or edit curated listings. If authentication
+or admin roles are mocked for the demo, document that limitation clearly.
+Permissions and data ownership
+
+
+========================================================================
+PAGE 8
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 8
+7. UX, Navigation and Page Specifications
+Information architecture
+Page
+Primary content
+Main actions
+Find Internships
+Search, filters, listing cards, result count
+Search, filter, open details, save
+Internship Details
+Role overview, eligibility, skills, location, deadline, source
+Save/unsave, open source, track application
+Saved Roles
+Saved opportunity list and empty state
+Open details, remove saved role
+Application Tracker
+Applications, dates and status
+Add/record application, update status
+Navigation recommendations
+•  Use a consistent top navigation with Find Internships, Saved Roles and Application Tracker.
+•  Keep profile access visible but secondary.
+•  Use the same saved-state icon/label across cards and details.
+•  Make status labels textual; do not rely on colour alone.
+Responsive and accessibility requirements
+•  Support common laptop and mobile viewport widths.
+•  Use readable font sizes, sufficient contrast and visible keyboard focus.
+•  Associate form labels with inputs and provide inline validation messages.
+•  Make buttons and links distinguishable; do not use colour as the only indicator.
+•  Ensure cards and filters remain usable without horizontal scrolling on narrow screens.
+Key interface states
+•  Loading: communicate that listings are being retrieved.
+•  Empty: explain that no internships match and offer Clear filters.
+•  Error: show a concise message and retry action where appropriate.
+•  Missing data: show 'Not specified' and preserve the source link if available.
+•  Success: confirm save, unsave and tracker updates without overstating external actions.
+Visual direction (recommendation)
+Use a clean student-focused interface: neutral background, dark navy text, one accent colour for primary actions, clear cards
+and compact filter chips. Prioritise scanability and consistent spacing over decorative effects.
+
+
+========================================================================
+PAGE 9
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 9
+8. Detailed Workflows and Business Rules
+Workflow A: Find a first-year remote internship
+•  User opens Find Internships.
+•  User selects Year 1 under eligible academic year and Remote under work mode.
+•  System returns only records where eligible_years contains Year 1 and remote is true.
+•  User opens a result and checks the required skills, deadline and source URL.
+•  User saves the role or records an application.
+Workflow B: Save a role
+•  User clicks Save on a card or detail page.
+•  System checks the user is authenticated and the internship exists.
+•  System creates one saved_roles record; repeated clicks should not create duplicates.
+•  Saved state updates consistently across Find Internships and Internship Details.
+Workflow C: Record and update an application
+•  User chooses Track Application or adds a role from the tracker.
+•  System records user_id, internship_id, status and applied_on.
+•  The initial status should be selected or clearly defaulted; do not silently imply that an external application was submitted.
+•  User updates status as they progress; system persists the new status.
+Critical business rules
+Rule ID
+Rule
+BR-01
+First-year filter uses explicit eligible_years data; unknown eligibility is not treated as eligible.
+BR-02
+Remote filter uses the stored remote value, not keyword guessing.
+BR-03
+The platform links to the original source and does not claim to own the employer's application process.
+BR-04
+Saved roles and applications are private to their owner.
+BR-05
+An application tracker entry is a user-maintained record, not proof that an employer received an application.
+BR-06
+No screen or AI message may promise selection, interview or employment.
+Error handling
+If a save or tracker update fails, retain the current page state where possible, show an error and allow retry. Do not display a
+success confirmation until the backend confirms the write.
+
+
+========================================================================
+PAGE 10
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 10
+9. Non-Functional Requirements and Deployment
+Performance and reliability
+•  Core pages should load promptly on a typical student internet connection; use pagination or limited result batches if the
+curated board grows.
+•  Filters should respond without requiring a full page reload where the chosen architecture supports it.
+•  Handle unavailable backend/API services with a clear error state.
+Security and privacy
+•  Use authentication before exposing user-specific profile, saved and application data.
+•  Enforce ownership checks on the server, not only by hiding frontend controls.
+•  Validate and sanitise user inputs; never trust client-provided user_id as proof of ownership.
+•  Keep API keys and database credentials in environment variables, never in frontend source code or a public repository.
+•  Collect only data needed for the stated product functions.
+Suggested technical architecture (implementation recommendation)
+Layer
+Responsibility
+Frontend
+Responsive pages, navigation, filters, forms, saved state and tracker UI.
+Backend/API
+Listing retrieval, profile updates, saved-role operations, application CRUD and validation.
+Database
+Persist internships, profiles, saved_roles and applications with ownership and relationship constraints.
+Assistive feature
+Clearly labelled mock for MVP, or a documented external API integration if credentials and approval exist.
+Hosting
+Deploy frontend and backend/database using the selected platform; configure production environment variables.
+Deployment checklist
+•  Configure environment variables and production database.
+•  Run schema migrations and seed a small curated dataset.
+•  Verify source URLs and eligibility fields in seed records.
+•  Deploy the application and test the live URL in a fresh browser session.
+•  Capture Find Internships and Application Tracker screenshots.
+•  Document local setup, seed command, test command and demo credentials if applicable.
+Do not state that deployment is complete until the live website has been opened and tested.
+
+
+========================================================================
+PAGE 11
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 11
+10. Acceptance Criteria and Test Plan
+Feature acceptance criteria
+Feature
+Acceptance criteria
+Find Internships
+Listings load; filters work; Year 1 + Remote returns only records satisfying both conditions.
+Details
+Every detail view shows available core fields and an accessible source link; unknown data is labelled.
+Saved Roles
+Save persists; duplicate save is prevented; unsave removes the role from the user's list.
+Application Tracker
+A user can create and update a record; status and applied_on persist after refresh.
+Profile
+Year and skills can be created/updated and are used by relevant filters/assistance.
+Assistive feature
+UI clearly identifies mock/API status; output does not invent eligibility or guarantee outcomes.
+Permissions
+A user cannot read or modify another user's private records.
+Six required test cases (complete with actual results before submission)
+Test
+Action / test data
+Expected result
+Actual result
+T01
+Open Find Internships with seeded data
+Curated listing cards appear
+Pending execution
+T02
+Filter Year 1 + Remote
+Only roles with Year 1 eligibility and remote=true
+appear
+Pending execution
+T03
+Open a role with missing eligibility
+Eligibility displays as Not specified; no false
+first-year match
+Pending execution
+T04
+Save then unsave a role
+Saved Roles reflects both changes; no duplicate
+row
+Pending execution
+T05
+Create application and change status
+Tracker persists applied_on and updated status
+Pending execution
+T06
+Attempt access to another user's records
+Access is denied by backend permission checks
+Pending execution
+The table is a test plan, not evidence that tests have already passed. Replace 'Pending execution' with Pass/Fail and add
+date, environment and notes after running each test.
+
+
+========================================================================
+PAGE 12
+========================================================================
+
+STUDENT INTERNSHIP FINDER · PRODUCT REQUIREMENTS DOCUMENT
+Page 12
+11. Risks, Metrics and Final Handover
+Risks and mitigations
+Risk
+Impact
+Mitigation
+Incorrect or stale listings
+Students waste time or miss deadlines
+Curate records, retain source URLs, show deadlines
+and review seed data.
+Unclear eligibility
+Beginners may apply to unsuitable
+roles
+Use explicit eligible_years; show unknown rather than
+infer.
+False AI confidence
+Users may over-trust suggestions
+Label mock/API clearly; explain evidence; avoid
+selection predictions.
+Privacy or access-control flaw
+Personal application data exposed
+Enforce server-side ownership and test cross-user
+access.
+Incomplete demo dataset
+Filters appear broken or empty
+Seed representative examples with clearly
+fictional/demo labels where appropriate.
+Deployment configuration
+failure
+Live demo unavailable
+Test production environment, secrets, database and
+seed process before submission.
+Suggested product metrics
+•  Discovery: number of internship detail views per search session.
+•  Filter usefulness: number of results after applying Year 1 and Remote filters.
+•  Organisation: number of roles saved and applications recorded per active user.
+•  Data quality: proportion of listings with source URL, deadline and eligibility populated.
+•  Reliability: successful save/tracker operations and test pass rate.
+Promptathon submission checklist
+•  Deployed Student Internship Finder website URL.
+•  Screenshot of Find Internships page.
+•  Screenshot of Application Tracker page.
+•  Short demo showing remote roles accepting first-year applicants.
+•  Setup and seed instructions.
+•  README explaining internship storage and permissions.
+•  Six completed test results.
+•  Explicit statement whether assistive feature uses an API or a labelled mock.
+Be ready to explain how the app filters a curated internship board using beginner requirements, how first-year eligibility
+and remote status are represented in data, how saved roles and applications are stored per user, what permissions
+protect private records, and whether the assistive feature is a real API integration or a labelled mock. Emphasise that the
+platform supports discovery and tracking; it does not guarantee selection.
+Source alignment and assumptions
+Source: user-provided one-page brief, 'SUPER 300 – PROMPTATHON', Department of Computer Engineering and Applications, GLA University.
+Source-defined elements include the objective, target users, four pages, four data records, implementation sequence and final deliverables.
+Detailed status values, UX behaviour, constraints, security requirements, architecture and metrics in this PRD are product recommendations to
+make the brief buildable; they are not presented as additional requirements stated in the source.
+Viva preparation - explain the outcome

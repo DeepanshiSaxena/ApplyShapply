@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-heading: "Hoefler Text", "EB Garamond", Georgia, serif;
+  --font-display: "Bodoni Moda", Didot, "Bodoni MT", Georgia, serif;
+  --font-body: "Bodoni Moda", "EB Garamond", Georgia, serif;
+
+  --color-canvas-light: #F7F9F5;
+  --color-surface-light: #E7EFE7;
+  --color-brand-primary: #245C45;
+  --color-brand-secondary: #789B83;
+  --color-brand-soft: #B9CCBC;
+  --color-ink-light: #244235;
+  --color-card-light: #FFFFFF;
+
+  --color-canvas-dark: #111C19;
+  --color-surface-dark: #1D2B26;
+  --color-card-dark: #263831;
+  --color-border-dark: #35483E;
+  --color-ink-dark: #F8FAF8;
+  --color-muted-dark: #B8C8BE;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    font-optical-sizing: auto;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F7F9F5;
+    color: #244235;
+    line-height: 1.6;
+  }
+
+  .dark body {
+    background-color: #111C19;
+    color: #F8FAF8;
+    letter-spacing: 0.01em;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+
+  .font-editorial {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #245C45;
+  }
+
+  .dark button, .dark a, .dark input, .dark select, .dark textarea {
+    outline-color: #789B83;
+  }
+}
+
+/* Custom subtle scrollbar without prohibited colors */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #B9CCBC;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #35483E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,362 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private student profile owned exclusively by the authenticated Firebase user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified Google email address."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Google profile photo URL or empty string."
+        },
+        "academicYear": {
+          "type": "integer",
+          "description": "Student academic year from 1 to 5 (or null before onboarding)."
+        },
+        "course": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Degree or program name (e.g., B.Tech CSE, B.Arch)."
+        },
+        "college": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Optional college or university name."
+        },
+        "skills": {
+          "type": "array",
+          "description": "Bounded list of up to 30 normalized student skill strings."
+        },
+        "interests": {
+          "type": "array",
+          "description": "Bounded list of up to 10 internship category interests."
+        },
+        "profileCompleted": {
+          "type": "boolean",
+          "description": "True once mandatory onboarding fields are saved."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on profile changes."
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "photoURL",
+        "course",
+        "college",
+        "skills",
+        "interests",
+        "profileCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Internship": {
+      "title": "Internship",
+      "description": "Curated or sample internship opportunity readable publicly when published, writable only by verified admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "company": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "companyLogo": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "workMode": {
+          "type": "string",
+          "enum": ["Remote", "On-site", "Hybrid"]
+        },
+        "remote": {
+          "type": "boolean"
+        },
+        "eligibleYears": {
+          "type": "array",
+          "description": "Bounded array (max 6) of eligible academic years (1-5). Empty means Not specified."
+        },
+        "requiredSkills": {
+          "type": "array",
+          "description": "Bounded array (max 25) of required skills."
+        },
+        "deadline": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "ISO date YYYY-MM-DD or null when Not specified."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^https?://.+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Technology", "Design", "Marketing", "Business", "Architecture", "Research"]
+        },
+        "stipend": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Formatted stipend label or null when Not specified."
+        },
+        "stipendAmount": {
+          "type": "number",
+          "description": "Optional numeric monthly stipend for sorting only when verified."
+        },
+        "paid": {
+          "type": "boolean",
+          "description": "True/false when known, or null when Not specified."
+        },
+        "beginnerFriendly": {
+          "type": "boolean"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4000
+        },
+        "responsibilities": {
+          "type": "array",
+          "description": "Bounded array (max 15) of responsibility strings."
+        },
+        "eligibility": {
+          "type": "array",
+          "description": "Bounded array (max 15) of eligibility notes."
+        },
+        "learningOutcomes": {
+          "type": "array",
+          "description": "Bounded array (max 15) of learning outcomes."
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "isSample": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "company",
+        "location",
+        "workMode",
+        "remote",
+        "eligibleYears",
+        "requiredSkills",
+        "sourceUrl",
+        "category",
+        "description",
+        "responsibilities",
+        "eligibility",
+        "learningOutcomes",
+        "isPublished",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedRole": {
+      "title": "SavedRole",
+      "description": "Bookmark linking a student to an internship document. Document ID equals internshipId to prevent duplicates.",
+      "type": "object",
+      "properties": {
+        "internshipId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["internshipId", "savedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "User-maintained internship application record stored privately under the user's subcollection.",
+      "type": "object",
+      "properties": {
+        "applicationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "internshipId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional linked internship document ID or null for manually added roles."
+        },
+        "internshipTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "company": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "applicationUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "appliedOn": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "deadline": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "workMode": {
+          "type": "string",
+          "enum": ["Remote", "On-site", "Hybrid"]
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Saved / Interested",
+            "Applied",
+            "Assessment",
+            "Interview",
+            "Offer Received",
+            "Selected",
+            "Rejected",
+            "Withdrawn"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "nextStep": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "applicationId",
+        "internshipTitle",
+        "company",
+        "applicationUrl",
+        "appliedOn",
+        "workMode",
+        "status",
+        "notes",
+        "nextStep",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed admin registry granting verified administrative privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        }
+      },
+      "required": ["uid", "email"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profiles isolated per authenticated UID."
+    },
+    "/users/{uid}/savedRoles/{internshipId}": {
+      "schema": { "$ref": "#/entities/SavedRole" },
+      "description": "Private saved internship bookmarks per student; doc ID enforces uniqueness."
+    },
+    "/users/{uid}/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/Application" },
+      "description": "Private application tracker entries per student."
+    },
+    "/internships/{internshipId}": {
+      "schema": { "$ref": "#/entities/Internship" },
+      "description": "Curated and sample internship listings. Publicly readable when isPublished is true; admin-only writes."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin allowlist. Client writes are always forbidden."
+    }
+  }
+}

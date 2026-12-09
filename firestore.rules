@@ -1,0 +1,430 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Hardened Global Helpers
+    // =========================================================================
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'saxenadeepanshi485@gmail.com'
+      );
+    }
+
+    function isValidOptionalUrl(val) {
+      return val is string && (
+        val.size() == 0 ||
+        (val.size() <= 1000 && val.matches('^https?://.+$'))
+      );
+    }
+
+    function isValidRequiredUrl(val) {
+      return val is string && val.size() >= 8 && val.size() <= 1000 && val.matches('^https?://.+$');
+    }
+
+    function isValidOptionalIsoDate(val) {
+      return val == null || (val is string && val.size() <= 20 && (val.size() == 0 || val.matches('^\\d{4}-\\d{2}-\\d{2}$')));
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidWorkMode(mode) {
+      return mode is string && mode in ['Remote', 'On-site', 'Hybrid'];
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat in ['Technology', 'Design', 'Marketing', 'Business', 'Architecture', 'Research'];
+    }
+
+    function isValidApplicationStatus(status) {
+      return status is string && status in [
+        'Saved / Interested',
+        'Applied',
+        'Assessment',
+        'Interview',
+        'Offer Received',
+        'Selected',
+        'Rejected',
+        'Withdrawn'
+      ];
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll([
+          'uid',
+          'name',
+          'email',
+          'photoURL',
+          'academicYear',
+          'course',
+          'college',
+          'skills',
+          'interests',
+          'profileCompleted',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'name',
+          'email',
+          'photoURL',
+          'academicYear',
+          'course',
+          'college',
+          'skills',
+          'interests',
+          'profileCompleted',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid == uid &&
+        data.uid == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.photoURL is string && data.photoURL.size() <= 1000 &&
+        (data.academicYear == null || (data.academicYear is int && data.academicYear >= 1 && data.academicYear <= 5)) &&
+        data.course is string && data.course.size() <= 120 &&
+        data.college is string && data.college.size() <= 180 &&
+        isBoundedStringList(data.skills, 30) &&
+        isBoundedStringList(data.interests, 10) &&
+        data.profileCompleted is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSavedRole(data, internshipId) {
+      return data.keys().hasAll(['internshipId', 'savedAt']) &&
+        data.keys().hasOnly(['internshipId', 'savedAt']) &&
+        data.internshipId == internshipId &&
+        isValidId(data.internshipId) &&
+        data.savedAt is timestamp;
+    }
+
+    function isValidApplication(data, applicationId) {
+      return data.keys().hasAll([
+          'applicationId',
+          'internshipId',
+          'internshipTitle',
+          'company',
+          'applicationUrl',
+          'appliedOn',
+          'deadline',
+          'workMode',
+          'category',
+          'status',
+          'notes',
+          'nextStep',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'applicationId',
+          'internshipId',
+          'internshipTitle',
+          'company',
+          'applicationUrl',
+          'appliedOn',
+          'deadline',
+          'workMode',
+          'category',
+          'status',
+          'notes',
+          'nextStep',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.applicationId == applicationId &&
+        isValidId(data.applicationId) &&
+        (data.internshipId == null || isValidId(data.internshipId)) &&
+        data.internshipTitle is string && data.internshipTitle.size() >= 1 && data.internshipTitle.size() <= 160 &&
+        data.company is string && data.company.size() >= 1 && data.company.size() <= 120 &&
+        isValidOptionalUrl(data.applicationUrl) &&
+        isValidOptionalIsoDate(data.appliedOn) &&
+        isValidOptionalIsoDate(data.deadline) &&
+        isValidWorkMode(data.workMode) &&
+        (data.category == null || (data.category is string && data.category.size() <= 60)) &&
+        isValidApplicationStatus(data.status) &&
+        data.notes is string && data.notes.size() <= 2000 &&
+        data.nextStep is string && data.nextStep.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInternship(data, internshipId) {
+      return data.keys().hasAll([
+          'id',
+          'title',
+          'company',
+          'companyLogo',
+          'location',
+          'workMode',
+          'remote',
+          'eligibleYears',
+          'requiredSkills',
+          'deadline',
+          'sourceUrl',
+          'category',
+          'stipend',
+          'stipendAmount',
+          'paid',
+          'beginnerFriendly',
+          'featured',
+          'description',
+          'responsibilities',
+          'eligibility',
+          'learningOutcomes',
+          'isPublished',
+          'isSample',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'title',
+          'company',
+          'companyLogo',
+          'location',
+          'workMode',
+          'remote',
+          'eligibleYears',
+          'requiredSkills',
+          'deadline',
+          'sourceUrl',
+          'category',
+          'stipend',
+          'stipendAmount',
+          'paid',
+          'beginnerFriendly',
+          'featured',
+          'description',
+          'responsibilities',
+          'eligibility',
+          'learningOutcomes',
+          'isPublished',
+          'isSample',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id == internshipId &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+        data.company is string && data.company.size() >= 1 && data.company.size() <= 120 &&
+        data.companyLogo is string && data.companyLogo.size() <= 500 &&
+        data.location is string && data.location.size() >= 1 && data.location.size() <= 120 &&
+        isValidWorkMode(data.workMode) &&
+        data.remote is bool &&
+        data.eligibleYears is list && data.eligibleYears.size() <= 6 && (data.eligibleYears.size() == 0 || data.eligibleYears[0] is int) &&
+        isBoundedStringList(data.requiredSkills, 25) &&
+        isValidOptionalIsoDate(data.deadline) &&
+        isValidRequiredUrl(data.sourceUrl) &&
+        isValidCategory(data.category) &&
+        (data.stipend == null || (data.stipend is string && data.stipend.size() <= 80)) &&
+        (data.stipendAmount == null || (data.stipendAmount is number && data.stipendAmount >= 0 && data.stipendAmount <= 1000000)) &&
+        (data.paid == null || data.paid is bool) &&
+        data.beginnerFriendly is bool &&
+        data.featured is bool &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 4000 &&
+        isBoundedStringList(data.responsibilities, 15) &&
+        isBoundedStringList(data.eligibility, 15) &&
+        isBoundedStringList(data.learningOutcomes, 15) &&
+        data.isPublished is bool &&
+        data.isSample is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    // Trusted Admin Allowlist (Server/Console managed only)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // Curated & Sample Internships
+    match /internships/{internshipId} {
+      allow get: if isValidId(internshipId) && (
+        (resource != null && existing().isPublished == true) ||
+        isAdmin()
+      );
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(internshipId) &&
+        isValidInternship(incoming(), internshipId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(internshipId) &&
+        isValidInternship(incoming(), internshipId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'company',
+          'companyLogo',
+          'location',
+          'workMode',
+          'remote',
+          'eligibleYears',
+          'requiredSkills',
+          'deadline',
+          'sourceUrl',
+          'category',
+          'stipend',
+          'stipendAmount',
+          'paid',
+          'beginnerFriendly',
+          'featured',
+          'description',
+          'responsibilities',
+          'eligibility',
+          'learningOutcomes',
+          'isPublished',
+          'isSample',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(internshipId);
+    }
+
+    // Private User Profiles & User-Owned Subcollections
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if false;
+
+      allow create: if isOwner(uid) &&
+        isValidId(uid) &&
+        isValidUserProfile(incoming(), uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isOwner(uid) &&
+        isValidId(uid) &&
+        isValidUserProfile(incoming(), uid) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'email',
+          'photoURL',
+          'academicYear',
+          'course',
+          'college',
+          'skills',
+          'interests',
+          'profileCompleted',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(uid) && isValidId(uid);
+
+      // Saved Roles Subcollection (Document ID == internshipId prevents duplicates)
+      match /savedRoles/{internshipId} {
+        allow get: if isValidId(uid) && isValidId(internshipId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+          isValidId(uid) &&
+          isValidId(internshipId) &&
+          isValidSavedRole(incoming(), internshipId) &&
+          incoming().savedAt == request.time &&
+          exists(/databases/$(database)/documents/internships/$(internshipId)) &&
+          get(/databases/$(database)/documents/internships/$(internshipId)).data.isPublished == true;
+
+        allow update: if false;
+
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(internshipId);
+      }
+
+      // Application Tracker Subcollection
+      match /applications/{applicationId} {
+        allow get: if isValidId(uid) && isValidId(applicationId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+          isValidId(uid) &&
+          isValidId(applicationId) &&
+          isValidApplication(incoming(), applicationId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (
+            incoming().internshipId == null ||
+            exists(/databases/$(database)/documents/internships/$(incoming().internshipId))
+          );
+
+        allow update: if isOwner(uid) &&
+          isValidId(uid) &&
+          isValidId(applicationId) &&
+          isValidApplication(incoming(), applicationId) &&
+          incoming().applicationId == existing().applicationId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            // Action 1: Quick status move (Kanban / Table dropdown)
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+            // Action 2: Full application record edit
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'internshipTitle',
+              'company',
+              'applicationUrl',
+              'appliedOn',
+              'deadline',
+              'workMode',
+              'category',
+              'status',
+              'notes',
+              'nextStep',
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(applicationId);
+      }
+    }
+  }
+}
